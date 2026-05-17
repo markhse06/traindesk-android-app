@@ -1,4 +1,4 @@
-package com.example.traindesk_android_app
+package com.example.traindesk
 
 import org.junit.Test
 

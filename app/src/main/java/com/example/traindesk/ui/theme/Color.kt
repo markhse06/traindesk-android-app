@@ -1,4 +1,4 @@
-package com.example.traindesk_android_app.ui.theme
+package com.example.traindesk.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
