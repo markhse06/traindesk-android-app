@@ -1,4 +1,4 @@
-package com.example.traindesk
+﻿package com.example.traindesk
 
 import android.content.Context
 import android.net.ConnectivityManager

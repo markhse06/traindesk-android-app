@@ -1,4 +1,4 @@
-package com.example.traindesk.data.network
+﻿package com.example.traindesk.data.network
 
 import com.google.gson.annotations.SerializedName
 

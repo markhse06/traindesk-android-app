@@ -26,7 +26,7 @@ class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
                 // Синхронно запускаем корутину для сетевого запроса рефреша
                 // Используем отдельный Retrofit экземпляр без этого интерцептора, чтобы избежать рекурсии
                 val refreshService = retrofit2.Retrofit.Builder()
-                    .baseUrl(NetworkClient.BASE_URL)
+                    .baseUrl("http://10.0.2.2:8080/")
                     .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
                     .build()
                     .create(ApiService::class.java)

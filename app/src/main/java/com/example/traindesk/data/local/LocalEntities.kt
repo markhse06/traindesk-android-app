@@ -1,4 +1,4 @@
-package com.example.traindesk.data.local
+﻿package com.example.traindesk.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
