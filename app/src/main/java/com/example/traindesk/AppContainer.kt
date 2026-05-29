@@ -5,6 +5,7 @@ import com.example.traindesk.data.local.AppDatabase
 import com.example.traindesk.data.local.TokenManager
 import com.example.traindesk.data.network.NetworkClient
 import com.example.traindesk.data.repository.ClientRepository
+import com.example.traindesk.data.repository.ReportRepository
 import com.example.traindesk.data.repository.WorkoutRepository
 import com.example.traindesk.data.repository.UserRepository
 
@@ -31,14 +32,18 @@ class AppContainer(private val context: Context) {
 
     // 4. Репозитории, которые мы отдадим во ViewModel
     val userRepository: UserRepository by lazy {
-        UserRepository(apiService, tokenManager)
+        UserRepository(apiService, tokenManager, baseDao)
     }
 
     val clientRepository: ClientRepository by lazy {
-        ClientRepository(apiService, baseDao)
+        ClientRepository(apiService, baseDao, tokenManager)
     }
 
     val workoutRepository: WorkoutRepository by lazy {
-        WorkoutRepository(apiService, baseDao)
+        WorkoutRepository(apiService, baseDao, tokenManager)
+    }
+
+    val reportRepository: ReportRepository by lazy {
+        ReportRepository(apiService)
     }
 }

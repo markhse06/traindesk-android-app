@@ -1,69 +1,83 @@
 package com.example.traindesk.data.repository
 
 import com.example.traindesk.data.local.TokenManager
-import com.example.traindesk.data.network.*
+import com.example.traindesk.data.local.BaseDao
+import com.example.traindesk.data.network.ApiService
+import com.example.traindesk.data.network.ChangePasswordRequest
+import com.example.traindesk.data.network.ForgotPasswordRequest
+import com.example.traindesk.data.network.LoginRequest
+import com.example.traindesk.data.network.LoginResponse
+import com.example.traindesk.data.network.ProfileResponse
+import com.example.traindesk.data.network.RegisterRequest
+import com.example.traindesk.data.network.RegisterResponse
+import com.example.traindesk.data.network.ResetPasswordRequest
+import com.example.traindesk.data.network.VerifyEmailRequest
 import retrofit2.Response
 
 class UserRepository(
     private val apiService: ApiService,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val baseDao: BaseDao
 ) {
 
-    // 1. Регистрация тренера
     suspend fun register(request: RegisterRequest): Response<RegisterResponse> {
         return apiService.register(request)
     }
 
-    // 2. Логин тренера с автосохранением сессии
     suspend fun login(request: LoginRequest): Result<LoginResponse> {
         return try {
             val response = apiService.login(request)
-            if (response.isSuccessful && response.body() != null) {
-                val loginData = response.body()!!
-
-                // Безопасно сохраняем JWT токены и инфу о тренере
+            val loginData = response.body()
+            if (response.isSuccessful && loginData != null) {
+                val previousUserId = tokenManager.getUserId()
+                if (previousUserId != null && previousUserId != loginData.user.id) {
+                    baseDao.clearAllLocalData()
+                }
                 tokenManager.saveTokens(loginData.accessToken, loginData.refreshToken)
                 tokenManager.saveUserInfo(loginData.user.id, loginData.user.trainerName)
-
                 Result.success(loginData)
             } else {
-                Result.failure(Exception("Ошибка авторизации: ${response.code()}"))
+                Result.failure(Exception(response.code().toUserAuthMessage()))
             }
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    // 3. Верификация почты кодом
-    suspend fun verifyEmail(code: String): Response<Unit> {
-        return apiService.verifyEmail(VerifyEmailRequest(code))
+    suspend fun verifyEmail(email: String, code: String): Response<Unit> {
+        return apiService.verifyEmail(VerifyEmailRequest(email, code))
     }
 
-    // 4. Запрос на сброс пароля
     suspend fun forgotPassword(email: String): Response<Unit> {
         return apiService.forgotPassword(ForgotPasswordRequest(email))
     }
 
-    // 5. Установка нового пароля
-    suspend fun resetPassword(token: String, newPassword: String): Response<Unit> {
-        return apiService.resetPassword(ResetPasswordRequest(token, newPassword))
+    suspend fun resetPassword(email: String, code: String, newPassword: String): Response<Unit> {
+        return apiService.resetPassword(ResetPasswordRequest(email, code, newPassword))
     }
 
-    // 6. Получение защищенного профиля
-    suspend fun getProfile(): Response<RegisterResponse> {
+    suspend fun getProfile(): Response<ProfileResponse> {
         return apiService.getProfile()
     }
 
-    // 7. Смена пароля изнутри приложения
     suspend fun changePassword(oldPass: String, newPass: String): Response<Unit> {
         return apiService.changePassword(ChangePasswordRequest(oldPass, newPass))
     }
 
-    // 8. Выход из аккаунта (разлогин)
-    fun logout() {
+    suspend fun logout() {
         tokenManager.clear()
+        baseDao.clearAllLocalData()
     }
 
-    // Проверка текущей сессии
     fun isUserLoggedIn(): Boolean = tokenManager.isAuthorized()
+
+    private fun Int.toUserAuthMessage(): String = when (this) {
+        400 -> "Проверьте email и пароль."
+        401 -> "Неверный email или пароль."
+        403 -> "Сначала подтвердите email."
+        404 -> "Аккаунт с таким email не найден."
+        409 -> "Пользователь с таким email уже существует."
+        in 500..599 -> "Сервер временно недоступен. Попробуйте позже."
+        else -> "Не удалось выполнить вход. Попробуйте еще раз."
+    }
 }

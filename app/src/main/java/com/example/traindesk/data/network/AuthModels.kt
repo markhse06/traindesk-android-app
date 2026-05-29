@@ -13,7 +13,18 @@ data class LoginResponse(
     @SerializedName("user") val user: RegisterResponse
 )
 
+data class TokenPairResponse(
+    @SerializedName("access_token") val accessToken: String,
+    @SerializedName("refresh_token") val refreshToken: String
+)
+
 data class RegisterResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("email") val email: String,
+    @SerializedName("trainer_name") val trainerName: String
+)
+
+data class ProfileResponse(
     @SerializedName("id") val id: String,
     @SerializedName("email") val email: String,
     @SerializedName("trainer_name") val trainerName: String

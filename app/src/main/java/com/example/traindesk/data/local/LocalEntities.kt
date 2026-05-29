@@ -3,47 +3,60 @@ package com.example.traindesk.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-// 1. ТАБЛИЦА КЛИЕНТОВ (client.go)
+object SyncOperation {
+    const val NONE = "none"
+    const val CREATE = "create"
+    const val UPDATE = "update"
+    const val DELETE = "delete"
+}
+
 @Entity(tableName = "clients")
 data class ClientEntity(
-    @PrimaryKey val id: String, // UUID клиента
-    val userId: String,        // ID тренера, которому принадлежит клиент
+    @PrimaryKey val id: String,
+    val userId: String,
     val firstName: String,
     val lastName: String,
+    val phone: String,
     val height: Double,
     val weight: Double,
     val goal: String,
     val totalSessions: Int,
-    val leftSessions: Int,      // Считается на клиенте/сервере
-    val createdAt: String,      // Для синхронизации
-    val updatedAt: String
+    val leftSessions: Int,
+    val createdAt: String,
+    val updatedAt: String,
+    val pendingOperation: String = SyncOperation.NONE,
+    val isDeleted: Boolean = false
 )
 
-// 2. ТАБЛИЦА ТРЕНИРОВОК (workout.go)
 @Entity(tableName = "workouts")
 data class WorkoutEntity(
-    @PrimaryKey val id: String, // UUID тренировки
-    val userId: String,        // ID тренера
-    val packageId: String?,    // UUID абонемента (может быть null)
-    val dateTime: String,      // Дата и время тренировки
+    @PrimaryKey val id: String,
+    val userId: String,
+    val packageId: String?,
+    val dateTime: String,
     val durationMin: Int,
-    val type: String,          // cardio, strength, stretch, functional
+    val type: String,
+    val status: String,
     val notes: String,
     val price: Double,
-    val clientIds: String,     // ID клиентов через запятую "uuid1,uuid2"
+    val clientIds: String,
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    val pendingOperation: String = SyncOperation.NONE,
+    val isDeleted: Boolean = false
 )
 
-// 3. ТАБЛИЦА АБОНЕМЕНТОВ (workout_packages.go)
 @Entity(tableName = "workout_packages")
 data class WorkoutPackageEntity(
-    @PrimaryKey val id: String, // UUID абонемента
-    val trainerId: String,     // ID тренера
-    val clientId: String,      // ID клиента
-    val totalCount: Int,       // Всего тренировок в блоке
-    val usedCount: Int,        // Сколько уже отбегал
-    val isActive: Boolean,     // Активен ли блок
-    val price: Double,         // Стоимость блока
-    val createdAt: String
+    @PrimaryKey val id: String,
+    val trainerId: String,
+    val clientId: String,
+    val totalCount: Int,
+    val usedCount: Int,
+    val isActive: Boolean,
+    val price: Double,
+    val createdAt: String,
+    val updatedAt: String,
+    val pendingOperation: String = SyncOperation.NONE,
+    val isDeleted: Boolean = false
 )

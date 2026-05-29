@@ -1,56 +1,63 @@
 package com.example.traindesk.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val DarkTrainDeskColorScheme = darkColorScheme(
+    primary = LogoCyan,
+    onPrimary = LogoInk,
+    primaryContainer = Color(0xFF073E4B),
+    onPrimaryContainer = LogoCyanSoft,
+    secondary = LogoWhite,
+    onSecondary = LogoInk,
+    tertiary = LogoCyanSoft,
+    error = LogoDanger,
+    background = LogoDarkBackground,
+    onBackground = LogoWhite,
+    surface = LogoDarkSurface,
+    onSurface = LogoWhite,
+    surfaceVariant = LogoDarkSurfaceHigh,
+    onSurfaceVariant = LogoMutedDark,
+    outline = Color(0xFF2B3B4C),
+    outlineVariant = Color(0xFF233142),
+    errorContainer = Color(0xFF4B1C24),
+    onErrorContainer = Color(0xFFFFD7DC),
+    scrim = Color.Black
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
+private val LightTrainDeskColorScheme = lightColorScheme(
+    primary = LogoCyan,
+    onPrimary = LogoInk,
+    primaryContainer = Color(0xFFD8FBFF),
+    onPrimaryContainer = Color(0xFF064A55),
+    secondary = LogoInk,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = Color(0xFF008C9C),
+    error = LogoDanger,
+    background = LogoLightBackground,
+    onBackground = LogoInk,
+    surface = LogoLightSurface,
+    onSurface = LogoInk,
+    surfaceVariant = LogoLightSurfaceHigh,
+    onSurfaceVariant = LogoMutedLight,
+    outline = Color(0xFFC4D4DC),
+    outlineVariant = Color(0xFFD7E4EA),
+    errorContainer = Color(0xFFFFE0E4),
+    onErrorContainer = Color(0xFF711925),
+    scrim = Color.Black
 )
 
 @Composable
 fun TraindeskandroidappTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkTrainDeskColorScheme else LightTrainDeskColorScheme,
         typography = Typography,
         content = content
     )
